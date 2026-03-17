@@ -8,7 +8,7 @@ from accounts.models import User
 from .models import Query, Answer
 from accounts.permissions import IsStudent, IsAlumni
 from notifications.models import Notification
-from .serializers import QuerySerializer
+from .serializers import AnswerSerializer, QuerySerializer
 
 
 
@@ -24,12 +24,12 @@ class QueryListView(APIView):
 
         # Alumni → all queries
         elif user.role == User.ALUMNI:
-            queries = Query.objects
+            queries = Query.objects.all()
 
         else:
             queries = Query.objects.none()
 
-        queries = queries.order_by("-created_at")
+        queries = queries.select_related("student", "accepted_by").order_by("-created_at")
         serializer = QuerySerializer(queries, many=True)
         return Response(serializer.data)
 
@@ -76,19 +76,9 @@ class AnswerQueryView(APIView):
         """
         # Use query_id field instead of pk
         query = get_object_or_404(Query, query_id=query_id)
-        answers = Answer.objects.filter(query=query)
-
-        data = [
-            {
-                "id": answer.id,
-                "content": answer.content,
-                "alumni": answer.alumni.username,
-                "created_at": answer.created_at,
-            }
-            for answer in answers
-        ]
-
-        return Response(data, status=status.HTTP_200_OK)
+        answers = Answer.objects.filter(query=query).select_related("alumni")
+        serializer = AnswerSerializer(answers, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
     def post(self, request, query_id):
         """

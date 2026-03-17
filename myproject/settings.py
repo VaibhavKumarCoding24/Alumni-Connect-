@@ -5,6 +5,7 @@ Django settings for myproject project (Render-ready).
 import os
 from pathlib import Path
 from datetime import timedelta
+import dj_database_url
 
 # BASE DIR
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -13,9 +14,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY SETTINGS
 # -----------------------------
 
-SECRET_KEY = os.environ.get('SECRET_KEY', 'fallback-secret-key')  # Set on Render
+SECRET_KEY = os.environ.get('SECRET_KEY', 'fallback-secret-key')
 DEBUG = os.environ.get('DEBUG', 'False') == 'True'
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
+
+render_external_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+default_hosts = ["127.0.0.1", "localhost"]
+if render_external_hostname:
+    default_hosts.append(render_external_hostname)
+
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", ",".join(default_hosts)).split(",")
 
 SECURE_BROWSER_XSS_FILTER = True
 X_FRAME_OPTIONS = 'DENY'
@@ -102,6 +109,14 @@ DATABASES = {
     }
 }
 
+database_url = os.environ.get("DATABASE_URL")
+if database_url:
+    DATABASES["default"] = dj_database_url.parse(
+        database_url,
+        conn_max_age=600,
+        ssl_require=True,
+    )
+
 # -----------------------------
 # PASSWORD VALIDATION
 # -----------------------------
@@ -127,6 +142,9 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = []  # no source folder, only staticfiles
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 # -----------------------------
 # DEFAULT AUTO FIELD
