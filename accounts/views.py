@@ -2,8 +2,8 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework import status
+from rest_framework.exceptions import AuthenticationFailed, ValidationError
 
-from rest_framework_simplejwt.views import TokenObtainPairView
 from .jwt import CustomTokenObtainPairSerializer
 from .permissions import IsStudent, IsAlumni
 from .models import StudentProfile, AlumniProfile
@@ -29,8 +29,26 @@ class SignupView(APIView):
         )
 
 
-class LoginView(TokenObtainPairView):
-    serializer_class = CustomTokenObtainPairSerializer
+class LoginView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = CustomTokenObtainPairSerializer(data=request.data)
+
+        try:
+            serializer.is_valid(raise_exception=True)
+            return Response(serializer.validated_data, status=status.HTTP_200_OK)
+        except (AuthenticationFailed, ValidationError) as exc:
+            detail = getattr(exc, "detail", {"detail": "Login failed"})
+            return Response(detail, status=status.HTTP_401_UNAUTHORIZED)
+        except Exception as exc:
+            return Response(
+                {
+                    "detail": "Login server error",
+                    "error": str(exc),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
 
 class StudentProfileView(APIView):
