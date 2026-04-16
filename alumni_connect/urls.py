@@ -1,0 +1,43 @@
+from django.urls import path
+
+from .views import (
+    AlumniAnalyticsView,
+    AlumniConnectOverviewView,
+    AlumniDashboardView,
+    AlumniDirectorySearchView,
+    ApprovalLogListView,
+    ChatConversationView,
+    ChatMessageListCreateView,
+    DonationListCreateView,
+    EventFeedbackView,
+    JobApplicationListView,
+    JobApplyView,
+    JobPostingListCreateView,
+    MentorshipFeedbackView,
+    NetworkConnectionsView,
+    ProfileImportView,
+    VerificationApproveView,
+    VerificationTokenView,
+    VerificationValidateView,
+)
+
+urlpatterns = [
+    path("overview/", AlumniConnectOverviewView.as_view()),
+    path("directory/", AlumniDirectorySearchView.as_view()),
+    path("analytics/", AlumniAnalyticsView.as_view()),
+    path("dashboard/", AlumniDashboardView.as_view()),
+    path("verification/tokens/", VerificationTokenView.as_view()),
+    path("verification/validate/", VerificationValidateView.as_view()),
+    path("verification/approve/<int:token_id>/", VerificationApproveView.as_view()),
+    path("approval-logs/", ApprovalLogListView.as_view()),
+    path("chat/conversations/", ChatConversationView.as_view()),
+    path("chat/conversations/<int:conversation_id>/messages/", ChatMessageListCreateView.as_view()),
+    path("network/connections/", NetworkConnectionsView.as_view()),
+    path("jobs/", JobPostingListCreateView.as_view()),
+    path("jobs/<int:job_id>/apply/", JobApplyView.as_view()),
+    path("jobs/applications/", JobApplicationListView.as_view()),
+    path("feedback/mentorship/", MentorshipFeedbackView.as_view()),
+    path("feedback/events/", EventFeedbackView.as_view()),
+    path("social/import/", ProfileImportView.as_view()),
+    path("donations/", DonationListCreateView.as_view()),
+]

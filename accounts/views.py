@@ -55,23 +55,47 @@ class StudentProfileView(APIView):
     permission_classes = [IsAuthenticated, IsStudent]
 
     def post(self, request):
-        StudentProfile.objects.create(
+        profile, _ = StudentProfile.objects.update_or_create(
             user=request.user,
-            department=request.data["department"],
-            graduation_year=request.data["graduation_year"],
-            bio=request.data.get("bio", "")
+            defaults={
+                "department": request.data["department"],
+                "branch": request.data.get("branch", ""),
+                "graduation_year": request.data["graduation_year"],
+                "bio": request.data.get("bio", ""),
+                "domain_interest": request.data.get("domain_interest", ""),
+                "project_interest": request.data.get("project_interest", ""),
+                "location": request.data.get("location", ""),
+                "skills": request.data.get("skills", []),
+                "current_cgpa": request.data.get("current_cgpa"),
+                "current_attendance": request.data.get("current_attendance"),
+                "profile_picture_url": request.data.get("profile_picture_url", ""),
+                "linkedin_url": request.data.get("linkedin_url", ""),
+                "profile_import_source": request.data.get("profile_import_source", ""),
+            },
         )
-        return Response({"message": "Student profile created"})
+        return Response({"message": "Student profile saved", "id": profile.id})
 
 
 class AlumniProfileView(APIView):
     permission_classes = [IsAuthenticated, IsAlumni]
 
     def post(self, request):
-        AlumniProfile.objects.create(
+        profile, _ = AlumniProfile.objects.update_or_create(
             user=request.user,
-            company=request.data["company"],
-            designation=request.data["designation"],
-            experience=request.data["experience"]
+            defaults={
+                "passing_year": request.data.get("passing_year"),
+                "company": request.data["company"],
+                "designation": request.data["designation"],
+                "experience": request.data["experience"],
+                "branch": request.data.get("branch", ""),
+                "domain_expertise": request.data.get("domain_expertise", ""),
+                "project_focus": request.data.get("project_focus", ""),
+                "location": request.data.get("location", ""),
+                "skills": request.data.get("skills", []),
+                "help_topics": request.data.get("help_topics", []),
+                "profile_picture_url": request.data.get("profile_picture_url", ""),
+                "linkedin_url": request.data.get("linkedin_url", ""),
+                "profile_import_source": request.data.get("profile_import_source", ""),
+            },
         )
-        return Response({"message": "Alumni profile created"})
+        return Response({"message": "Alumni profile saved", "id": profile.id})

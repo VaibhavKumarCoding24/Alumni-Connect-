@@ -29,9 +29,12 @@ class CustomUserManager(BaseUserManager):
         return self.create_user(email, password, **extra_fields)
 
 def generate_custom_id():
-    year = str(datetime.now().year)[-2:]        # last 2 digits of year
-    random_digits = str(random.randint(10000, 99999))  # 5 random digits
-    return f"1{year}{random_digits}"
+    year = str(datetime.now().year)[-2:]
+    while True:
+        random_digits = str(random.randint(10000, 99999))
+        custom_id = f"1{year}{random_digits}"
+        if not User.objects.filter(custom_id=custom_id).exists():
+            return custom_id
 
 class User(AbstractUser):
     username = None
@@ -68,8 +71,18 @@ class User(AbstractUser):
 class StudentProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="student_profile")
     department = models.CharField(max_length=100)
+    branch = models.CharField(max_length=100, blank=True, default="")
     graduation_year = models.PositiveIntegerField()
     bio = models.TextField(blank=True)
+    domain_interest = models.CharField(max_length=150, blank=True, default="")
+    project_interest = models.CharField(max_length=200, blank=True, default="")
+    location = models.CharField(max_length=120, blank=True, default="")
+    skills = models.JSONField(default=list, blank=True)
+    current_cgpa = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
+    current_attendance = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    profile_picture_url = models.URLField(blank=True, default="")
+    linkedin_url = models.URLField(blank=True, default="")
+    profile_import_source = models.CharField(max_length=80, blank=True, default="")
 
     def __str__(self):
         return self.user.email
@@ -77,10 +90,21 @@ class StudentProfile(models.Model):
 
 class AlumniProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="alumni_profile")
+    passing_year = models.PositiveIntegerField(null=True, blank=True)
     company = models.CharField(max_length=100)
     designation = models.CharField(max_length=100)
     experience = models.PositiveIntegerField(null=True)
     verified = models.BooleanField(default=False)
+    department = models.CharField(max_length=100, blank=True, default="B.Tech")
+    branch = models.CharField(max_length=100, blank=True, default="")
+    domain_expertise = models.CharField(max_length=150, blank=True, default="")
+    project_focus = models.CharField(max_length=200, blank=True, default="")
+    location = models.CharField(max_length=120, blank=True, default="")
+    skills = models.JSONField(default=list, blank=True)
+    help_topics = models.JSONField(default=list, blank=True)
+    profile_picture_url = models.URLField(blank=True, default="")
+    linkedin_url = models.URLField(blank=True, default="")
+    profile_import_source = models.CharField(max_length=80, blank=True, default="")
 
     def __str__(self):
         return self.user.email

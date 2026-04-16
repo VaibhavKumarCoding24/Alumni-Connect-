@@ -22,7 +22,7 @@ default_hosts = ["127.0.0.1", "localhost"]
 if render_external_hostname:
     default_hosts.append(render_external_hostname)
 
-ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", ",".join(default_hosts)).split(",")
+ALLOWED_HOSTS = ["*"]
 
 SECURE_BROWSER_XSS_FILTER = True
 X_FRAME_OPTIONS = 'DENY'
@@ -37,9 +37,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    "channels",
     "rest_framework",
     "rest_framework.authtoken",
     'accounts',
+    'alumni_connect',
     'events',
     'notifications',
     'queries',
@@ -98,6 +100,7 @@ TEMPLATES = [
 # -----------------------------
 ROOT_URLCONF = 'myproject.urls'
 WSGI_APPLICATION = 'myproject.wsgi.application'
+ASGI_APPLICATION = "myproject.asgi.application"
 
 # -----------------------------
 # DATABASE
@@ -114,7 +117,7 @@ if database_url:
     DATABASES["default"] = dj_database_url.parse(
         database_url,
         conn_max_age=600,
-        ssl_require=True,
+        ssl_require=os.environ.get("DB_SSL_REQUIRE", "False") == "True",
     )
 
 # -----------------------------
@@ -150,3 +153,9 @@ if not DEBUG:
 # DEFAULT AUTO FIELD
 # -----------------------------
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer",
+    }
+}
