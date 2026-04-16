@@ -356,6 +356,18 @@ class ChatMessageListCreateView(APIView):
         conversation.messages.exclude(sender=request.user).filter(is_read=False).update(is_read=True)
         return Response(ChatMessageSerializer(conversation.messages.all(), many=True).data)
 
+    def post(self, request, conversation_id):
+        conversation = get_object_or_404(ChatConversation, id=conversation_id)
+        if request.user not in [conversation.student, conversation.alumni]:
+            return Response({"detail": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
+        message_text = (request.data.get("message") or "").strip()
+        if not message_text:
+            return Response({"detail": "Message is required"}, status=status.HTTP_400_BAD_REQUEST)
+        message = ChatMessage.objects.create(conversation=conversation, sender=request.user, message=message_text)
+        conversation.last_message_at = message.created_at
+        conversation.save(update_fields=["last_message_at"])
+        return Response(ChatMessageSerializer(message).data, status=status.HTTP_201_CREATED)
+
 class NetworkConnectionsView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -376,18 +388,6 @@ class NetworkConnectionsView(APIView):
             "count": len(connections),
             "connections": serializer.data
         })
-
-    def post(self, request, conversation_id):
-        conversation = get_object_or_404(ChatConversation, id=conversation_id)
-        if request.user not in [conversation.student, conversation.alumni]:
-            return Response({"detail": "Forbidden"}, status=status.HTTP_403_FORBIDDEN)
-        message_text = (request.data.get("message") or "").strip()
-        if not message_text:
-            return Response({"detail": "Message is required"}, status=status.HTTP_400_BAD_REQUEST)
-        message = ChatMessage.objects.create(conversation=conversation, sender=request.user, message=message_text)
-        conversation.last_message_at = message.created_at
-        conversation.save(update_fields=["last_message_at"])
-        return Response(ChatMessageSerializer(message).data, status=status.HTTP_201_CREATED)
 
 
 class JobPostingListCreateView(APIView):
